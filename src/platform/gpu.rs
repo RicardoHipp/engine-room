@@ -185,6 +185,10 @@ mod tests {
     fn finds_the_graphics_card() {
         let mut sampler = GpuSampler::new();
         let gpus = sampler.sample();
-        assert!(gpus.iter().any(|gpu| !gpu.is_virtual()), "{gpus:?}");
+        assert!(!gpus.is_empty());
+        // Die Rechner bei GitHub haben keine echte Grafikkarte.
+        if std::env::var_os("GITHUB_ACTIONS").is_none() {
+            assert!(gpus.iter().any(|gpu| !gpu.is_virtual()), "{gpus:?}");
+        }
     }
 }
