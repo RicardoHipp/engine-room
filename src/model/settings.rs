@@ -10,6 +10,8 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::model::cards::Card;
+
 pub const MIN_REFRESH_SECONDS: u32 = 1;
 pub const MAX_REFRESH_SECONDS: u32 = 30;
 pub const DEFAULT_REFRESH_SECONDS: u32 = 2;
@@ -196,7 +198,7 @@ impl SettingsStore {
 
     pub fn load(&self) -> Preferences {
         let Ok(text) = std::fs::read_to_string(&self.path) else {
-            return Preferences::default();
+            return Preferences::first_start();
         };
         match serde_json::from_str(&text) {
             Ok(preferences) => preferences,
@@ -204,7 +206,7 @@ impl SettingsStore {
                 // Kaputte Datei aufheben statt sie beim nächsten Speichern zu überschreiben.
                 let _ = std::fs::rename(&self.path, self.path.with_extension("defekt.json"));
                 eprintln!("Einstellungen unlesbar, Standardwerte aktiv: {error}");
-                Preferences::default()
+                Preferences::first_start()
             }
         }
     }
@@ -217,6 +219,39 @@ impl SettingsStore {
         let temporary = self.path.with_extension("tmp");
         std::fs::write(&temporary, serde_json::to_vec_pretty(preferences)?)?;
         std::fs::rename(&temporary, &self.path)
+    }
+}
+
+impl Preferences {
+    /// Einstellungen beim ersten Start. `default` lässt dagegen alles offen und
+    /// ergänzt, was in einer vorhandenen Datei fehlt.
+    pub fn first_start() -> Self {
+        // Die Karten füllen 5×4 Plätze. Die Claude-Karte steht am Ende, weil sie
+        // ohne Claude Code wegfällt.
+        let order = [
+            Card::Cpu,
+            Card::Memory,
+            Card::Network,
+            Card::Disk,
+            Card::Gpu,
+            Card::Game,
+            Card::Weather,
+            Card::Spotify,
+            Card::Discord,
+            Card::BrowserShortcuts,
+            Card::QuickApps,
+            Card::Batteries,
+            Card::Audio,
+            Card::Clipboard,
+            Card::Claude,
+            Card::System,
+        ];
+        Self {
+            card_order: order.map(|card| card.key().to_string()).into(),
+            card_sizes: [Card::Cpu, Card::Clipboard].map(|card| (card.key().to_string(), 2)).into(),
+            hidden_cards: vec![Card::System.key().to_string()],
+            ..Self::default()
+        }
     }
 }
 

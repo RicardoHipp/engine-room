@@ -19,6 +19,7 @@ use windows::Win32::System::Diagnostics::Etw::{
 };
 use windows::core::{GUID, PCWSTR, PWSTR};
 
+use super::program_names::ProgramNames;
 use super::{processes, wide};
 use crate::model::metrics::AppTraffic;
 
@@ -44,10 +45,6 @@ const AVERAGED_SAMPLES: usize = 3;
 const TOP_COUNT: usize = 3;
 /// Darunter stünde nur "0.00 MB/s" da.
 const MIN_BYTES_PER_SECOND: f64 = 0.005 * 1024.0 * 1024.0;
-
-/// Eigene Namen, die sich übersetzen lassen.
-pub const WINDOWS_SERVICES: &str = "Windows-Dienste";
-pub const CLOSED_PROGRAM: &str = "Beendetes Programm";
 
 /// Übertragene Bytes.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -350,8 +347,7 @@ pub struct AppTrafficSampler {
     last_attempt: Option<Instant>,
     /// Die letzten Messungen mit ihrer Dauer in Sekunden.
     recent: VecDeque<(f64, HashMap<String, Traffic>)>,
-    /// Anzeigename je Programmdatei.
-    names: HashMap<String, String>,
+    names: ProgramNames,
 }
 
 impl AppTrafficSampler {
@@ -373,10 +369,12 @@ impl AppTrafficSampler {
         }
         let traffic = self.trace.as_ref()?.take();
         let seconds = self.last_sample.replace(Instant::now())?.elapsed().as_secs_f64();
-        let mut other_names = None;
+        // Fremde Prozesse, etwa Dienste, nennen nur in der Prozessliste ihren Namen.
+        let mut file_names: Option<HashMap<u32, String>> = None;
         let mut apps: HashMap<String, Traffic> = HashMap::new();
         for (process, traffic) in traffic {
-            let name = self.display_name(process, &mut other_names);
+            let name =
+                self.names.of(process, || file_names.get_or_insert_with(processes::all_names).get(&process).cloned());
             apps.entry(name).or_default().add(traffic);
         }
         self.recent.push_back((seconds, apps));
@@ -391,27 +389,6 @@ impl AppTrafficSampler {
             }
         }
         Some(if seconds < 0.1 { Vec::new() } else { top_apps(apps, seconds) })
-    }
-
-    fn display_name(&mut self, process: u32, other_names: &mut Option<HashMap<u32, String>>) -> String {
-        const SYSTEM_PROCESS: u32 = 4;
-        if process == SYSTEM_PROCESS {
-            return "Windows".into();
-        }
-        // Fremde Prozesse, etwa Dienste, nennen nur in der Prozessliste ihren Namen.
-        let path = processes::path_of(process)
-            .or_else(|| other_names.get_or_insert_with(processes::all_names).get(&process).cloned());
-        let Some(path) = path else {
-            return CLOSED_PROGRAM.into();
-        };
-        let name = self.names.entry(path).or_insert_with_key(|path| {
-            let file = path.rsplit('\\').next().unwrap_or(path);
-            if file.eq_ignore_ascii_case("svchost.exe") {
-                return WINDOWS_SERVICES.into();
-            }
-            processes::description_of(path).unwrap_or_else(|| file.trim_end_matches(".exe").to_string())
-        });
-        name.clone()
     }
 }
 

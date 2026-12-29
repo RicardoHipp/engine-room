@@ -42,6 +42,13 @@ pub struct Network {
     pub sent_per_second: Option<f64>,
 }
 
+/// Anteil eines Programms an der ganzen Prozessorleistung.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct AppLoad {
+    pub name: String,
+    pub percent: f32,
+}
+
 /// Netzwerkverkehr eines Programms in Bytes pro Sekunde.
 #[derive(Clone, Debug, serde::Serialize)]
 pub struct AppTraffic {
@@ -129,6 +136,8 @@ pub struct SystemInfo {
 #[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct Snapshot {
     pub cpu: Cpu,
+    /// Programme mit der höchsten Prozessorlast; `None`, wenn nicht gemessen wird.
+    pub top_load: Option<Vec<AppLoad>>,
     pub memory: Memory,
     pub network: Option<Network>,
     /// Programme mit dem meisten Verkehr; `None`, wenn nicht gemessen wird.

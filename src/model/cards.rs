@@ -101,6 +101,7 @@ impl Card {
                 ("cpu-name", "Prozessorname"),
                 ("cpu-cores", "Kern-Auslastung"),
                 ("cpu-temperature", "Temperatur"),
+                ("cpu-apps", "Apps mit der höchsten Last (breite Karte)"),
             ],
             Card::Memory => &[
                 ("memory-meter", "Auslastung"),

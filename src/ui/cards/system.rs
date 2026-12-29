@@ -5,13 +5,16 @@ use egui::{Align, Layout, Rect, Sense, Stroke, Ui, Vec2, pos2, vec2};
 use crate::app::{Dialog, HistoryKind};
 use crate::model::format;
 use crate::model::metrics::{Gpu, LinkKind};
-use crate::platform::network_usage::{CLOSED_PROGRAM, WINDOWS_SERVICES};
+use crate::model::texts::Language;
+use crate::platform::program_names::{CLOSED_PROGRAM, WINDOWS_SERVICES};
 use crate::ui::Scene;
 use crate::ui::theme::{Theme, mix};
 use crate::ui::widgets::{
     card_heading, empty_state, inside, link_button, meter, muted, one_line, paint_meter, separator, split_row, status,
     strong, text,
 };
+
+const MIN_CORES_HEIGHT: f32 = 30.0;
 
 /// "97% ↗ Verlauf" in der Kopfzeile; ein Klick öffnet das Diagramm.
 fn history_heading(ui: &mut Ui, scene: &mut Scene, title: &str, load: Option<f32>, kind: HistoryKind) {
@@ -26,7 +29,8 @@ fn history_heading(ui: &mut Ui, scene: &mut Scene, title: &str, load: Option<f32
     }
 }
 
-pub fn cpu(ui: &mut Ui, scene: &mut Scene) {
+/// In der breiten Kachel stehen neben den Kernen die Programme mit der höchsten Last.
+pub fn cpu(ui: &mut Ui, scene: &mut Scene, is_wide: bool) {
     let measured = scene.app.data.measured;
     let cpu = scene.app.data.snapshot.cpu.clone();
     let mut title = scene.text.t("CPU").to_string();
@@ -50,16 +54,63 @@ pub fn cpu(ui: &mut Ui, scene: &mut Scene) {
         };
         one_line(ui, theme.regular(12.5), theme.muted, &name);
     }
-    if shows("cpu-cores") && !cpu.per_core.is_empty() {
+    let shows_cores = shows("cpu-cores") && !cpu.per_core.is_empty();
+    let shows_apps = is_wide && shows("cpu-apps");
+    if shows_cores || shows_apps {
         ui.add_space(4.0);
-        core_grid(ui, theme, &cpu.per_core);
+    }
+    let height = (ui.min_rect().bottom() - ui.cursor().top()).max(MIN_CORES_HEIGHT);
+    match (shows_cores, shows_apps) {
+        (true, true) => {
+            let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
+            let (left, right) = area.split_left_right_at_fraction(0.5);
+            inside(ui, left.with_max_x(left.right() - 8.0), Layout::top_down(Align::Min), |ui| {
+                core_grid(ui, theme, &cpu.per_core, height);
+            });
+            inside(ui, right.with_min_x(right.left() + 8.0), Layout::top_down(Align::Min), |ui| {
+                app_loads(ui, scene, height);
+            });
+        }
+        (false, true) => app_loads(ui, scene, height),
+        (true, false) => core_grid(ui, theme, &cpu.per_core, height),
+        (false, false) => {}
     }
 }
 
-/// Ein Balken je logischem Kern; zusammen füllen sie den Rest der Kachel.
-fn core_grid(ui: &mut Ui, theme: &Theme, loads: &[f32]) {
-    const MIN_HEIGHT: f32 = 30.0;
-    let height = (ui.min_rect().bottom() - ui.cursor().top()).max(MIN_HEIGHT);
+/// So viele Programme, wie in `height` passen.
+fn app_loads(ui: &mut Ui, scene: &Scene, height: f32) {
+    const ROW: f32 = 20.0;
+    let (theme, language) = (scene.theme, scene.text);
+    let Some(apps) = &scene.app.data.snapshot.top_load else {
+        muted(ui, theme, 12.5, language.t("Apps werden gemessen …"));
+        return;
+    };
+    if apps.is_empty() {
+        muted(ui, theme, 12.5, language.t("Zurzeit kaum Last"));
+    }
+    ui.spacing_mut().item_spacing.y = 0.0;
+    let row = theme.line(12.5).max(ROW);
+    let count = (height / row).floor().max(1.0) as usize;
+    for app in apps.iter().take(count) {
+        split_row(
+            ui,
+            ROW,
+            |ui| drop(one_line(ui, theme.regular(12.5), theme.text, program_name(language, &app.name))),
+            |ui| drop(muted(ui, theme, 12.5, &format!("{:.1}%", app.percent))),
+        );
+    }
+}
+
+/// Namen von Programmen bleiben, wie sie sind; nur eigene werden übersetzt.
+fn program_name(language: Language, name: &str) -> &str {
+    match name {
+        own @ (WINDOWS_SERVICES | CLOSED_PROGRAM) => language.t(own),
+        name => name,
+    }
+}
+
+/// Ein Balken je logischem Kern; zusammen füllen sie die ganze Höhe.
+fn core_grid(ui: &mut Ui, theme: &Theme, loads: &[f32], height: f32) {
     let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
     let gap = match loads.len() {
         0..=32 => 3.0,
@@ -176,11 +227,7 @@ pub fn network(ui: &mut Ui, scene: &mut Scene) {
             muted(ui, theme, 12.5, language.t("Zurzeit kaum Verkehr"));
         }
         for app in apps {
-            // Namen von Programmen bleiben, wie sie sind.
-            let name = match app.name.as_str() {
-                own @ (WINDOWS_SERVICES | CLOSED_PROGRAM) => language.t(own),
-                name => name,
-            };
+            let name = program_name(language, &app.name);
             let received = format::rate(app.received_per_second);
             let sent = format::rate(app.sent_per_second);
             split_row(

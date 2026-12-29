@@ -307,6 +307,12 @@ impl Dashboard {
         if self.unsaved_since.is_some_and(|since| since.elapsed() >= SAVE_DELAY) {
             self.save_now();
         }
+        let shows_app_load = self.view.section == Section::Dashboard
+            && self.view.shown_cards.contains(&Card::Cpu)
+            // Beim Anordnen kann sie jeden Moment breit werden.
+            && (self.view.arranging.is_some() || self.preferences.card_sizes.get(Card::Cpu.key()) == Some(&2))
+            && self.preferences.is_element_visible("cpu-apps");
+        self.backend.watch_app_load(shows_app_load);
         let shows_app_traffic = self.view.section == Section::Dashboard
             && self.view.shown_cards.contains(&Card::Network)
             && self.preferences.is_element_visible("network-apps");
@@ -606,12 +612,32 @@ impl Dashboard {
     pub fn finish_arranging(&mut self) {
         if let Some(arranging) = self.view.arranging.take() {
             let (arrangement, clock_position) = arranging.finish();
-            match self.shown_profile() {
-                Some(profile) => *profile = arrangement.to_profile(profile.id.clone(), profile.name.clone()),
-                None => arrangement.store(&mut self.preferences),
-            }
             self.preferences.clock_position_percent = Some(clock_position);
-            self.settings_changed();
+            self.store_arrangement(arrangement);
+        }
+    }
+
+    fn store_arrangement(&mut self, arrangement: Arrangement) {
+        match self.shown_profile() {
+            Some(profile) => *profile = arrangement.to_profile(profile.id.clone(), profile.name.clone()),
+            None => arrangement.store(&mut self.preferences),
+        }
+        self.settings_changed();
+    }
+
+    /// Macht eine Karte breit oder wieder schmal.
+    pub fn toggle_card_size(&mut self, card: Card) {
+        let mut arrangement = self.arrangement();
+        if arrangement.slots.is_empty() {
+            // Das automatische Raster findet selbst Platz.
+            arrangement.toggle_size(card);
+            self.store_arrangement(arrangement);
+            return;
+        }
+        self.start_arranging();
+        // Passt sie nicht, bleibt der Anordnen-Modus mit der Meldung offen.
+        if self.view.arranging.as_mut().is_some_and(|arranging| arranging.toggle_size(card)) {
+            self.finish_arranging();
         }
     }
 
@@ -868,7 +894,7 @@ impl Dashboard {
             onboarding_complete: true,
             tutorial_complete: true,
             language: self.preferences.language.clone(),
-            ..Preferences::default()
+            ..Preferences::first_start()
         });
         self.set_autostart(false);
         self.set_desktop_shortcut(false);

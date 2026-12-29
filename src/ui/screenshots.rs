@@ -7,12 +7,13 @@ use egui::{Event as Input, Key, Modifiers, PointerButton, Pos2, RawInput, Rect, 
 use egui_software_backend::{BufferMutRef, ColorFieldOrder, EguiSoftwareRender};
 
 use super::{Screen, Target};
+use crate::app::arranging::Arrangement;
 use crate::app::backend::{Backend, Event, load_image};
 use crate::app::sidebot::TRANSLATION_LANGUAGES;
 use crate::app::{ActiveGame, Dashboard, Dialog, HistoryKind, Section, SettingsTab, WeatherState};
 use crate::model::cards::Card;
 use crate::model::metrics::{
-    AppTraffic, Cpu, DeviceBattery, Disk, Gpu, LinkKind, Memory, Network, Snapshot, SystemInfo,
+    AppLoad, AppTraffic, Cpu, DeviceBattery, Disk, Gpu, LinkKind, Memory, Network, Snapshot, SystemInfo,
 };
 use crate::model::settings::{BrowserShortcut, MAX_FONT_SIZE};
 use crate::model::texts::MISSING;
@@ -44,7 +45,15 @@ impl Drop for Stage {
 }
 
 impl Stage {
+    /// Alle Karten in der Grundreihenfolge, damit feste Klickpunkte stimmen.
     fn new(name: &str, size: (usize, usize)) -> Self {
+        let mut stage = Self::first_start(name, size);
+        Arrangement::default().store(&mut stage.app.preferences);
+        stage
+    }
+
+    /// Die Ansicht, mit der das Programm beim ersten Mal aufgeht.
+    fn first_start(name: &str, size: (usize, usize)) -> Self {
         let folder = std::env::temp_dir().join(format!("dashboard-ansicht-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         let mut app = Dashboard::new(&folder, Backend::offline());
@@ -140,6 +149,11 @@ fn fill(app: &mut Dashboard) {
             per_core: (0..16).map(load).collect(),
             ..Cpu::default()
         },
+        top_load: Some(
+            [("Google Chrome", 12.4), ("Windows-Dienste", 6.1), ("Discord", 3.0), ("Steam", 1.2), ("Engine Room", 0.2)]
+                .map(|(name, percent)| AppLoad { name: name.into(), percent })
+                .into(),
+        ),
         memory: Memory { total: 32 * GB, available: 12 * GB },
         top_traffic: Some(
             [("Google Chrome", 8.4e6, 0.3e6), ("Steam", 3.1e6, 0.05e6), ("Windows-Dienste", 0.2e6, 0.4e6)]
@@ -767,13 +781,70 @@ fn right_click_adds_a_card() {
 }
 
 #[test]
+fn first_start_shows_a_wide_cpu_card() {
+    let mut stage = Stage::first_start("erster-start", TABLET);
+    stage.save("erster-start");
+    assert!(stage.app.addable_cards().contains(&Card::System));
+    assert_eq!(stage.app.preferences.card_sizes["cpu-card"], 2);
+    // Wer schon Einstellungen hat, behält seine Ansicht.
+    std::fs::write(stage.folder.join("einstellungen.json"), r#"{"onboardingComplete":true}"#).unwrap();
+    let existing = Dashboard::new(&stage.folder, Backend::offline());
+    assert!(existing.preferences.card_sizes.is_empty() && existing.preferences.hidden_cards.is_empty());
+}
+
+#[test]
+fn right_click_changes_the_size() {
+    let mut stage = Stage::new("groesse-menue", TABLET);
+    let toggle = |stage: &mut Stage, name: &str| {
+        stage.save(name);
+        let at = stage.screen.targets[&Target::CpuCard].left_top() + vec2(60.0, 60.0);
+        right_click(stage, at);
+        stage.save(&format!("{name}-menue"));
+        // Mit ausgeblendeten Karten steht "Karte hinzufügen" darüber.
+        let entry = if stage.app.addable_cards().is_empty() { 108.0 } else { 150.0 };
+        stage.click(at + vec2(40.0, entry));
+        stage.frame(Vec::new());
+        assert!(stage.app.view.arranging.is_none());
+        stage.app.preferences.card_sizes["cpu-card"]
+    };
+    // Erst im automatischen Raster, dann auf festen Plätzen.
+    assert_eq!(toggle(&mut stage, "groesse-auto"), 2);
+    assert!(stage.app.preferences.card_slots.is_empty());
+    assert_eq!(toggle(&mut stage, "groesse-auto-breit"), 1);
+    stage.app.hide_card(Card::Clipboard);
+    stage.frame(Vec::new());
+    stage.app.start_arranging();
+    stage.app.view.arranging.as_mut().unwrap().move_to(Card::Cpu, 4);
+    stage.app.finish_arranging();
+    assert_eq!(toggle(&mut stage, "groesse-fest"), 2);
+    assert_eq!(stage.app.preferences.card_slots["cpu-card"], 3, "bleibt in ihrer Zeile");
+    assert_eq!(toggle(&mut stage, "groesse-fest-breit"), 1);
+}
+
+#[test]
+fn wide_cpu_card_lists_apps() {
+    let mut stage = Stage::new("cpu-breit", TABLET);
+    stage.app.preferences.card_sizes.insert("cpu-card".into(), 2);
+    for font in [14, 22] {
+        stage.app.preferences.font_size = Some(font);
+        stage.save(&format!("cpu-breit-{font}"));
+    }
+    stage.app.preferences.font_size = None;
+    stage.app.preferences.card_elements.insert("cpu-cores".into(), false);
+    stage.save("cpu-breit-ohne-kerne");
+    stage.app.preferences.card_elements.clear();
+    stage.app.data.snapshot.top_load = None;
+    stage.save("cpu-breit-wartet");
+}
+
+#[test]
 fn network_card_explains_its_app_list() {
     let mut stage = Stage::new("verkehr", TABLET);
     stage.save("verkehr-vorher");
     let at = stage.screen.targets[&Target::NetworkCard].center();
     right_click(&mut stage, at);
     stage.save("verkehr-menue");
-    stage.click(at + vec2(40.0, 108.0));
+    stage.click(at + vec2(40.0, 150.0));
     assert_eq!(stage.app.view.dialog, Some(Dialog::AppTraffic));
     for font in [14, 22] {
         stage.app.preferences.font_size = Some(font);
@@ -908,14 +979,14 @@ fn every_kind_of_tap_counts() {
 #[test]
 #[ignore]
 fn readme_pictures() {
-    let mut stage = Stage::new("readme", (1600, 1000));
+    let mut stage = Stage::first_start("readme", (1600, 1000));
     let app = &mut stage.app;
     app.preferences.language = Some("en".into());
     app.preferences.font_size = Some(16);
     app.settings_changed();
     app.data.snapshot.disks.iter_mut().filter(|disk| disk.mount == "E:").for_each(|disk| disk.free *= 8);
     app.data.snapshot.system.host_name = "MY-PC".into();
-    app.data.snapshot.batteries = [("Mouse", 64, false), ("Headset", 80, true)]
+    app.data.snapshot.batteries = [("Mouse", 64, false), ("Headset", 80, false)]
         .map(|(name, percent, charging)| DeviceBattery { name: name.into(), percent, charging })
         .into();
     app.data.media.discord.window_title = "#general | Friends - Discord".into();

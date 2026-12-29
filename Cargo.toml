@@ -1,6 +1,6 @@
 [package]
 name = "engine-room"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 description = "A live PC dashboard for your second screen"
 license = "MIT"

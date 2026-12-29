@@ -60,7 +60,7 @@ pub fn grid(ui: &mut Ui, scene: &mut Scene, placements: &[Placement], cell: impl
     // Größe und Knöpfe zuerst lesen, damit die gezogene Karte oben liegt.
     for placement in placements {
         let area = cell(placement.column, placement.row, placement.span);
-        super::card(ui, scene, placement.card, area);
+        super::card(ui, scene, placement, area);
         controls(ui, scene, placement.card, area);
     }
 

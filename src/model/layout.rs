@@ -212,6 +212,8 @@ pub fn smart_fit(visible: &[Card], sizes: &Sizes, dual_gpu: bool, width: f32, he
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::cards::ordered_cards;
+    use crate::model::settings::Preferences;
 
     fn assert_no_overlap(layout: &GridLayout) {
         let mut cells = BTreeSet::new();
@@ -234,9 +236,20 @@ mod tests {
 
     #[test]
     fn default_order_fills_the_grid() {
-        let layout = smart_fit(&Card::ALL, &Sizes::new(), false, 1864.0, 970.0, 12.0);
-        assert_eq!((layout.columns, layout.rows), (SLOT_COLUMNS, SLOT_ROWS));
-        assert!(layout.gaps().is_empty());
+        let fits = |cards: &[Card], sizes: &Sizes| {
+            let layout = smart_fit(cards, sizes, false, 1864.0, 970.0, 12.0);
+            assert_eq!((layout.columns, layout.rows), (SLOT_COLUMNS, SLOT_ROWS));
+            layout.gaps()
+        };
+        assert!(fits(&Card::ALL, &Sizes::new()).is_empty());
+        let first = Preferences::first_start();
+        let mut cards = ordered_cards(&first.card_order);
+        cards.retain(|card| !first.hidden_cards.iter().any(|key| key == card.key()));
+        assert!(fits(&cards, &first.card_sizes).is_empty());
+        assert_eq!(initial_slots(&cards, &first.card_sizes).len(), cards.len());
+        // Ohne Claude Code bleibt nur der letzte Platz frei.
+        assert_eq!(cards.pop(), Some(Card::Claude));
+        assert_eq!(fits(&cards, &first.card_sizes), [(SLOT_COLUMNS - 1, SLOT_ROWS - 1)]);
     }
 
     #[test]

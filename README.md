@@ -17,22 +17,36 @@ Compared with Sidekick Monitor 1.0.11.
 - A single exe, no installation
 - Uses less memory: about 100 MB instead of 270 MB, measured on one PC
 - New readings every 2 seconds instead of every 15, adjustable down to 1 second
+- In game mode at most every 5 seconds instead of every 30
+- Settings are a readable file. Spotify sign-in, API keys and chats stay encrypted.
 
 **New cards and readings**
 - The three apps using the most network traffic
 - Claude limits for 5 hours and the week
+- The apps with the highest CPU load, once you make the CPU card wide
+- Batteries of connected Bluetooth devices, such as a mouse or headphones
 - CPU cores fill the card, even with a very large number of cores
+- A different view on the first start: CPU and clipboard are wide, the system card is hidden
 
 **Controls**
-- Move cards directly with the mouse or a finger
-- Add and remove cards with a right-click
+- Move cards directly with the mouse or a finger, without switching on a mode first
+- Moved cards stay where you put them, even next to a gap
+- Add, remove and resize cards with a right-click
 - Choose any display: Engine Room always opens there in full screen and hides while it is missing. The original starts as a window on the secondary display.
 - Full screen stays in place when you show the desktop with Win+D
 - Layout profiles also remember the size of the cards
+- Clicking the location in the weather card opens the matching setting
+- The footer can be hidden
+- The menu sits at the top left, next to the sections
+- "Appearance" is a regular page in the settings
+- All 11 color themes are offered during setup
+- Links that want to open a new window open as a tab in SideBrows
 
 **Fixed**
 - The network rate is also correct for adapters with a comma in their name, such as "Ethernet 2,5GBit"
 - The running game stays detected even if you tap the dashboard in between
+- The Spotify sign-in answers on the port named in the instructions instead of a random one
+- With a virtual display such as spacedesk, the graphics card is listed only once
 
 **Privacy**
 - Copied passwords that a password manager marks as confidential do not appear in the clipboard card
@@ -41,11 +55,13 @@ Compared with Sidekick Monitor 1.0.11.
 - No installer with a Start menu entry
 - No labels for screen readers
 
+The [feature list](docs/FUNKTIONEN.md) (in German) covers every feature, including what has not been fully tested yet.
+
 Engine Room turns a spare monitor, or an old tablet used as a display, into a control panel for your PC. It shows what the machine is doing and puts the controls you use most one click away.
 
 ## What it shows
 
-- **Hardware:** CPU load per core, memory, graphics card, drives, batteries
+- **Hardware:** CPU load per core, the apps with the highest CPU load, memory, graphics card, drives, batteries
 - **Network:** live download and upload, ping, and the three apps using the most traffic
 - **Media and chat:** Spotify controls, Discord mute and deafen, volume and audio devices
 - **Gaming:** running game, launchers, game library, and a game mode that measures less often
@@ -55,7 +71,7 @@ Engine Room turns a spare monitor, or an old tablet used as a display, into a co
 
 ## Make it yours
 
-- Drag cards with the mouse or a finger. Right-click to add or remove them.
+- Drag cards with the mouse or a finger. Right-click to add, remove or widen them.
 - Pick from 11 color themes in light or dark, or set your own colors and background image.
 - Choose one display and Engine Room always opens there in full screen. It hides while that display is missing.
 - The interface is available in English and German, with font sizes from 11 to 22.

@@ -116,8 +116,8 @@ pub fn show(ui: &mut Ui, scene: &mut Scene) {
                     if is_movable {
                         drag_surface(ui, scene, placement, area);
                     }
-                    card(ui, scene, placement.card, area);
-                    card_menu(ui, scene, placement.card, area);
+                    card(ui, scene, placement, area);
+                    card_menu(ui, scene, placement, area);
                 }
                 for (column, row) in layout.gaps() {
                     let slot = is_movable.then_some(row * SLOT_COLUMNS + column);
@@ -141,7 +141,8 @@ pub fn show(ui: &mut Ui, scene: &mut Scene) {
 }
 
 /// Zeichnet eine Kachel; zu langer Inhalt lässt sich in ihr rollen.
-fn card(ui: &mut Ui, scene: &mut Scene, card: Card, area: Rect) {
+fn card(ui: &mut Ui, scene: &mut Scene, placement: &Placement, area: Rect) {
+    let card = placement.card;
     card_panel(ui, scene.theme, area);
     let target = match card {
         Card::Cpu => Some(Target::CpuCard),
@@ -167,7 +168,7 @@ fn card(ui: &mut Ui, scene: &mut Scene, card: Card, area: Rect) {
         ScrollArea::vertical().auto_shrink(false).scroll_source(scroll_source).show(ui, |ui| {
             ui.set_min_height(inner.height() - 2.0);
             match card {
-                Card::Cpu => system::cpu(ui, scene),
+                Card::Cpu => system::cpu(ui, scene, placement.span > 1),
                 Card::Memory => system::memory(ui, scene),
                 Card::Network => system::network(ui, scene),
                 Card::Gpu => system::gpu(ui, scene),
@@ -211,12 +212,14 @@ fn drag_surface(ui: &Ui, scene: &mut Scene, placement: &Placement, area: Rect) {
 enum MenuChoice {
     Remove(Card),
     Arrange,
+    ToggleSize(Card),
     Add(Card),
     AppTraffic,
 }
 
 /// Rechtsklick oder langer Fingerdruck auf eine Kachel öffnet ihr Menü.
-fn card_menu(ui: &Ui, scene: &mut Scene, card: Card, area: Rect) {
+fn card_menu(ui: &Ui, scene: &mut Scene, placement: &Placement, area: Rect) {
+    let card = placement.card;
     let choice = context_menu(ui, card.key(), area, |ui| {
         let (theme, text) = (scene.theme, scene.text);
         let mut choice = None;
@@ -232,6 +235,10 @@ fn card_menu(ui: &Ui, scene: &mut Scene, card: Card, area: Rect) {
         }
         if menu_entry(ui, theme, text.t("Karten verschieben")) {
             choice = Some(MenuChoice::Arrange);
+        }
+        let size_label = if placement.span > 1 { "Schmaler machen" } else { "Breiter machen" };
+        if !card.is_always_wide() && menu_entry(ui, theme, text.t(size_label)) {
+            choice = Some(MenuChoice::ToggleSize(card));
         }
         if card == Card::Network && menu_entry(ui, theme, text.t("Apps mit dem meisten Verkehr")) {
             choice = Some(MenuChoice::AppTraffic);
@@ -273,6 +280,7 @@ fn apply_choice(scene: &mut Scene, choice: Option<MenuChoice>, slot: Option<usiz
         Some(MenuChoice::Remove(card)) => scene.app.hide_card(card),
         Some(MenuChoice::AppTraffic) => scene.app.open_app_traffic(),
         Some(MenuChoice::Arrange) => scene.app.start_arranging(),
+        Some(MenuChoice::ToggleSize(card)) => scene.app.toggle_card_size(card),
         Some(MenuChoice::Add(card)) => scene.app.add_card(card, slot),
         None => {}
     }

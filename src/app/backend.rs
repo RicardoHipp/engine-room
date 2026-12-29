@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 
 use crate::model::metrics::Snapshot;
 use crate::platform::audio::{self, AudioState, Direction};
+use crate::platform::cpu_usage::AppLoadSampler;
 use crate::platform::icons::Image;
 use crate::platform::network_rights::TrafficAccess;
 use crate::platform::network_usage::AppTrafficSampler;
@@ -150,6 +151,7 @@ struct Running {
     emitter: Emitter,
     refresh_seconds: Arc<AtomicU32>,
     /// Nur bei sichtbarer Anzeige lohnt der Aufwand, jede Übertragung zu zählen.
+    watch_app_load: Arc<AtomicBool>,
     watch_app_traffic: Arc<AtomicBool>,
     measure_now: Sender<()>,
     commands: Sender<Command>,
@@ -176,13 +178,15 @@ impl Backend {
 
     pub fn start(emitter: Emitter, refresh_seconds: u32) -> Self {
         let refresh = Arc::new(AtomicU32::new(refresh_seconds));
+        let watch_app_load = Arc::new(AtomicBool::new(false));
         let watch_app_traffic = Arc::new(AtomicBool::new(false));
         let (measure_now, measure_requests) = channel();
         let (commands, command_queue) = channel();
         let (images, image_queue) = channel();
         std::thread::spawn({
-            let (emitter, refresh, watch) = (emitter.clone(), refresh.clone(), watch_app_traffic.clone());
-            move || measure_loop(&emitter, &refresh, &watch, &measure_requests)
+            let (emitter, refresh) = (emitter.clone(), refresh.clone());
+            let (watch_load, watch_traffic) = (watch_app_load.clone(), watch_app_traffic.clone());
+            move || measure_loop(&emitter, &refresh, &watch_load, &watch_traffic, &measure_requests)
         });
         std::thread::spawn({
             let emitter = emitter.clone();
@@ -196,6 +200,7 @@ impl Backend {
             running: Some(Running {
                 emitter,
                 refresh_seconds: refresh,
+                watch_app_load,
                 watch_app_traffic,
                 measure_now,
                 commands,
@@ -234,6 +239,12 @@ impl Backend {
             && running.refresh_seconds.swap(seconds, Ordering::Relaxed) != seconds
         {
             let _ = running.measure_now.send(());
+        }
+    }
+
+    pub fn watch_app_load(&self, is_wanted: bool) {
+        if let Some(running) = &self.running {
+            running.watch_app_load.store(is_wanted, Ordering::Relaxed);
         }
     }
 
@@ -320,6 +331,7 @@ impl Sampler {
 fn measure_loop(
     emitter: &Emitter,
     refresh_seconds: &AtomicU32,
+    watch_app_load: &AtomicBool,
     watch_app_traffic: &AtomicBool,
     requests: &Receiver<()>,
 ) {
@@ -334,6 +346,7 @@ fn measure_loop(
         }
     });
     let mut sampler = Sampler::new();
+    let mut app_load = AppLoadSampler::default();
     let mut app_traffic = AppTrafficSampler::default();
     // Kurzer erster Abstand, damit Auslastung und Datenrate sofort stimmen.
     std::thread::sleep(Duration::from_millis(300));
@@ -341,6 +354,8 @@ fn measure_loop(
     loop {
         let mut snapshot = sampler.sample();
         snapshot.ping_milliseconds = Some(ping.load(Ordering::Relaxed)).filter(|&value| value != NO_ANSWER);
+        let cores = snapshot.cpu.logical_cores;
+        snapshot.top_load = app_load.sample(watch_app_load.load(Ordering::Relaxed), cores);
         snapshot.top_traffic = app_traffic.sample(watch_app_traffic.load(Ordering::Relaxed));
         emitter.emit(Event::Measured(Box::new(snapshot)));
         if matches!(requests.recv_timeout(pause), Err(RecvTimeoutError::Disconnected)) {

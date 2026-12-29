@@ -1,7 +1,9 @@
 //! Alle direkten Zugriffe auf Windows.
 
 pub mod audio;
+pub mod bluetooth;
 pub mod clipboard;
+pub mod cpu_usage;
 pub mod dialogs;
 pub mod dpapi;
 pub mod gpu;
@@ -9,6 +11,7 @@ pub mod icons;
 pub mod network_rights;
 pub mod network_usage;
 pub mod processes;
+pub mod program_names;
 pub mod registry;
 pub mod sensors;
 pub mod shell;

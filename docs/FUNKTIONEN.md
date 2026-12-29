@@ -29,6 +29,7 @@ Stand-Spalte: `getestet` oder `gebaut` (noch nicht unter echten Bedingungen gepr
 
 ## Kacheln (jeweils mit abschaltbaren Einzelteilen)
 | CPU: Last, Temperatur, Name/Kerne, Kernbalken, Verlauf | getestet | Kernbalken füllen die Kachel (Bilder mit 2 bis 256 Kernen; mehr als 64 nur mit Beispielwerten); Last echt; Temperatur liefert Windows auf diesem PC nicht (wie beim Original) |
+| CPU: in der breiten Kachel die Apps mit der höchsten Last (bis zu fünf) | getestet | Ergänzung; echte Werte, ohne besondere Rechte; Anteil an der ganzen CPU wie im Task-Manager |
 | Arbeitsspeicher: %, belegt/gesamt, frei, Verlauf | getestet | gegen Windows verglichen |
 | Netzwerk: LAN/WLAN, ↓/↑, Schnittstelle, Ping | getestet | echte Werte; WLAN nicht vorhanden |
 | Netzwerk: Rechtsklick erklärt die App-Liste und holt die Erlaubnis dafür | getestet | Ergänzung; Aufnahme mit Adminrechten noch nicht im Ganzen getestet |
@@ -44,7 +45,7 @@ Stand-Spalte: `getestet` oder `gebaut` (noch nicht unter echten Bedingungen gepr
 | App-Schnellstarter (6 Favoriten) | getestet | Auswahl und Symbole echt; App-Start über den Schnellstarter |
 | Wetter + Vier-Tage-Vorschau mit Stundenwerten | getestet | echte Abfrage; Klick auf den Ort springt zu dessen Einstellung (Ergänzung) |
 | Audio: Lautstärke, Stumm, Gerätewahl (Aus-/Eingabe) | gebaut | Lautstärke im echten Fenster geändert und zurückgestellt; Gerätewechsel nicht ausprobiert |
-| Akkus | gebaut | Beispieldaten; kein Gerät mit Akkumeldung vorhanden |
+| Akkus | getestet | verbundene Bluetooth-Geräte sind eine Ergänzung (das Original kennt nur den Akku des Computers); mit echter Maus geprüft, Laptop-Akku nur mit Beispieldaten; ob ein Bluetooth-Gerät lädt, wird nicht angezeigt |
 | Zwischenablage (nur lokal, Leeren, Klick kopiert) | getestet | Automatik-Test, echter Eintrag angeklickt |
 
 ## Anordnung und Stil
@@ -52,6 +53,8 @@ Stand-Spalte: `getestet` oder `gebaut` (noch nicht unter echten Bedingungen gepr
 | Karten verschieben, ausblenden, vergrößern (5×4) | getestet | im echten Fenster |
 | Karte direkt mit der Maus ziehen; „Karten verschieben“ im Rechtsklick-Menü; Lücken bleiben | getestet | Ergänzung; im echten Fenster |
 | Karte per Rechtsklick hinzufügen, auf einer Karte oder einem freien Platz | getestet | Ergänzung; im echten Fenster |
+| Ansicht beim ersten Start: CPU und Zwischenablage breit, System ausgeblendet | getestet | Ergänzung; vorhandene Einstellungen bleiben unberührt |
+| Kartengröße per Rechtsklick ändern | getestet | Ergänzung; Knopf im Anordnen-Modus wie im Original |
 | Karte per Rechtsklick (oder langem Fingerdruck) entfernen | getestet | Rechtsklick im echten Fenster, langer Druck nur im Automatik-Test; neu gegenüber Sidekick |
 | Layoutprofile speichern/wählen, Profil im Spielmodus | getestet | Speichern im echten Fenster, Spielmodus im Test |
 | 11 Farbprofile, hell/dunkel, Classic/Glass | getestet | Bild und echter Wechsel |

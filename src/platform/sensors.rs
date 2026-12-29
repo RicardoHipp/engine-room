@@ -19,7 +19,7 @@ use windows::Win32::System::SystemInformation::{
 use windows::Win32::System::Threading::GetActiveProcessorGroupCount;
 use windows::core::{PCWSTR, PWSTR, w};
 
-use super::{from_wide, registry, wide};
+use super::{bluetooth, from_wide, registry, wide};
 use crate::model::metrics::{Cpu, DeviceBattery, Disk, LinkKind, Memory, Network, SystemInfo};
 
 #[repr(C)]
@@ -275,7 +275,12 @@ pub fn disks() -> Vec<Disk> {
         .collect()
 }
 
+/// Akku des Computers und verbundener Bluetooth-Geräte.
 pub fn batteries() -> Vec<DeviceBattery> {
+    system_battery().into_iter().chain(bluetooth::batteries()).collect()
+}
+
+fn system_battery() -> Option<DeviceBattery> {
     const NO_SYSTEM_BATTERY: u8 = 128;
     const CHARGING: u8 = 8;
     let mut status = SYSTEM_POWER_STATUS::default();
@@ -284,13 +289,13 @@ pub fn batteries() -> Vec<DeviceBattery> {
         || status.BatteryFlag & NO_SYSTEM_BATTERY != 0
         || status.BatteryLifePercent > 100
     {
-        return Vec::new();
+        return None;
     }
-    vec![DeviceBattery {
+    Some(DeviceBattery {
         name: "Systemakku".into(),
         percent: status.BatteryLifePercent,
         charging: status.BatteryFlag & CHARGING != 0,
-    }]
+    })
 }
 
 pub fn system_info() -> SystemInfo {

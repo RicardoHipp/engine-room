@@ -2,7 +2,9 @@
 //! Speichern übernommen wird.
 
 use crate::model::cards::{Card, ordered_cards};
-use crate::model::layout::{SLOT_COUNT, Sizes, Slots, free_slot, initial_slots, reflow, span_of, visible_slots};
+use crate::model::layout::{
+    SLOT_COLUMNS, SLOT_COUNT, Sizes, Slots, free_slot, initial_slots, reflow, span_of, visible_slots,
+};
 use crate::model::settings::{DEFAULT_CLOCK_POSITION, LayoutProfile, Preferences};
 
 /// Welche Karte wo liegt.
@@ -65,6 +67,14 @@ impl Arrangement {
         }
     }
 
+    /// Wechselt zwischen schmal und breit.
+    pub fn toggle_size(&mut self, card: Card) {
+        if !card.is_always_wide() {
+            let size = if span_of(card, &self.sizes) == 2 { 1 } else { 2 };
+            self.sizes.insert(card.key().to_string(), size);
+        }
+    }
+
     pub fn is_hidden(&self, card: Card) -> bool {
         self.hidden.iter().any(|key| key == card.key())
     }
@@ -124,13 +134,15 @@ impl Arranging {
     }
 
     pub fn move_to(&mut self, card: Card, slot: usize) {
-        // Breite Karten dürfen nicht über den rechten Rand ragen.
-        let span = span_of(card, &self.draft.sizes);
-        let columns = crate::model::layout::SLOT_COLUMNS;
-        let column = (slot % columns).min(columns - span);
-        if self.apply(Some((card, slot / columns * columns + column))) {
+        if self.apply(Some((card, self.slot_in_row(card, slot)))) {
             self.draft.keep_gaps = true;
         }
+    }
+
+    /// Breite Karten dürfen nicht über den rechten Rand ragen.
+    fn slot_in_row(&self, card: Card, slot: usize) -> usize {
+        let column = (slot % SLOT_COLUMNS).min(SLOT_COLUMNS - span_of(card, &self.draft.sizes));
+        slot / SLOT_COLUMNS * SLOT_COLUMNS + column
     }
 
     pub fn hide(&mut self, card: Card) {
@@ -173,17 +185,16 @@ impl Arranging {
         true
     }
 
-    pub fn toggle_size(&mut self, card: Card) {
-        if card.is_always_wide() {
-            return;
-        }
+    /// `false`, wenn die Karte in der neuen Größe nicht hinpasst.
+    pub fn toggle_size(&mut self, card: Card) -> bool {
         let previous = self.draft.sizes.clone();
-        let size = if span_of(card, &self.draft.sizes) == 2 { 1 } else { 2 };
-        self.draft.sizes.insert(card.key().to_string(), size);
+        self.draft.toggle_size(card);
         let slot = self.draft.slots.get(card.key()).copied().unwrap_or(0);
-        if !self.apply(Some((card, slot))) {
+        let fits = self.apply(Some((card, self.slot_in_row(card, slot))));
+        if !fits {
             self.draft.sizes = previous;
         }
+        fits
     }
 
     fn apply(&mut self, priority: Option<(Card, usize)>) -> bool {
@@ -201,7 +212,7 @@ impl Arranging {
     }
 
     pub fn reset(&mut self) {
-        self.draft = Arrangement::default();
+        self.draft = Arrangement::of(&Preferences::first_start());
         self.clock_position = DEFAULT_CLOCK_POSITION;
         self.message = None;
         self.place_missing_cards();

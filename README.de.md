@@ -17,22 +17,36 @@ Verglichen mit Sidekick Monitor 1.0.11.
 - Eine einzige exe, ohne Installation
 - Weniger Speicherbedarf: etwa 100 MB statt 270 MB, auf einem PC gemessen
 - Messwerte alle 2 Sekunden statt alle 15, einstellbar ab 1 Sekunde
+- Im Spielmodus höchstens alle 5 Sekunden statt alle 30
+- Einstellungen als lesbare Datei. Spotify-Anmeldung, API-Schlüssel und Chats bleiben verschlüsselt.
 
 **Neue Kacheln und Anzeigen**
 - Die drei Apps mit dem meisten Netzwerkverkehr
 - Claude-Limits für 5 Stunden und Woche
+- Die Apps mit der höchsten CPU-Last, sobald du die CPU-Karte breit machst
+- Akkus verbundener Bluetooth-Geräte, etwa Maus oder Kopfhörer
 - CPU-Kerne füllen die Kachel, auch bei sehr vielen Kernen
+- Andere Ansicht beim ersten Start: CPU und Zwischenablage breit, die System-Karte ausgeblendet
 
 **Bedienung**
-- Karten direkt mit der Maus oder dem Finger verschieben
-- Karten per Rechtsklick hinzufügen und entfernen
+- Karten direkt mit der Maus oder dem Finger verschieben, ohne vorher einen Modus einzuschalten
+- Verschobene Karten bleiben liegen, auch wenn daneben eine Lücke ist
+- Karten per Rechtsklick hinzufügen, entfernen und breiter machen
 - Bildschirm frei wählbar: Engine Room öffnet sich immer dort im Vollbild und versteckt sich, solange er fehlt. Das Original startet als Fenster auf dem Nebenbildschirm.
 - Das Vollbild bleibt stehen, wenn du mit Win+D den Desktop anzeigst
 - Layoutprofile merken sich auch die Größe der Karten
+- Ein Klick auf den Ort in der Wetterkarte öffnet gleich die passende Einstellung
+- Die Fußzeile lässt sich ausblenden
+- Das Menü sitzt oben links neben den Bereichen
+- „Darstellung“ ist eine normale Seite in den Einstellungen
+- Alle 11 Farbprofile stehen schon beim Einrichten zur Wahl
+- Links, die ein neues Fenster öffnen wollen, gehen in SideBrows als Tab auf
 
 **Behoben**
 - Die Netzwerkrate stimmt auch bei Adaptern mit Komma im Namen, etwa „Ethernet 2,5GBit“
 - Das laufende Spiel bleibt erkannt, auch wenn du zwischendurch das Dashboard antippst
+- Die Spotify-Anmeldung antwortet auf dem Port, den die Anleitung nennt, statt auf einem zufälligen
+- Mit einem virtuellen Bildschirm wie spacedesk erscheint die Grafikkarte nur einmal
 
 **Privatsphäre**
 - Kopierte Passwörter, die ein Passwortmanager als vertraulich markiert, erscheinen nicht in der Zwischenablage-Kachel
@@ -41,11 +55,13 @@ Verglichen mit Sidekick Monitor 1.0.11.
 - Kein Installer mit Startmenü-Eintrag
 - Keine Vorlesetexte für Bildschirmleser
 
+Jede Funktion einzeln, auch was noch nicht vollständig getestet ist, steht in der [Funktionsliste](docs/FUNKTIONEN.md).
+
 Engine Room macht aus einem übrigen Monitor oder einem alten Tablet als Bildschirm eine Schaltzentrale für deinen PC. Du siehst, was der Rechner gerade macht, und hast die wichtigsten Bedienelemente mit einem Klick zur Hand.
 
 ## Was es zeigt
 
-- **Hardware:** Auslastung je CPU-Kern, Arbeitsspeicher, Grafikkarte, Laufwerke, Akkus
+- **Hardware:** Auslastung je CPU-Kern, die Apps mit der höchsten CPU-Last, Arbeitsspeicher, Grafikkarte, Laufwerke, Akkus
 - **Netzwerk:** Empfang und Versand live, Ping und die drei Apps mit dem meisten Verkehr
 - **Medien und Chat:** Spotify steuern, Discord stummschalten, Lautstärke und Audiogeräte
 - **Spiele:** laufendes Spiel, Launcher, Spielebibliothek und ein Spielmodus, der seltener misst
@@ -55,7 +71,7 @@ Engine Room macht aus einem übrigen Monitor oder einem alten Tablet als Bildsch
 
 ## So passt du es an
 
-- Karten verschiebst du mit der Maus oder dem Finger. Per Rechtsklick fügst du sie hinzu oder entfernst sie.
+- Karten verschiebst du mit der Maus oder dem Finger. Per Rechtsklick fügst du sie hinzu, entfernst sie oder machst sie breiter.
 - Es gibt 11 Farbprofile, hell und dunkel, dazu eigene Farben und ein eigenes Hintergrundbild.
 - Du kannst einen festen Bildschirm wählen, auf dem Engine Room immer im Vollbild liegt. Fehlt der Bildschirm, versteckt es sich.
 - Die Oberfläche gibt es auf Deutsch und Englisch, mit Schriftgrößen von 11 bis 22.
