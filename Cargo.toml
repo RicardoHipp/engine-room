@@ -1,0 +1,93 @@
+[package]
+name = "engine-room"
+version = "1.0.0"
+edition = "2024"
+description = "A live PC dashboard for your second screen"
+license = "MIT"
+repository = "https://github.com/RicardoHipp/engine-room"
+
+[dependencies]
+egui = { version = "0.34", features = ["default_fonts"] }
+egui-winit = { version = "0.34", default-features = false, features = ["clipboard"] }
+egui_software_backend = { version = "0.0.3", default-features = false, features = ["std"] }
+winit = "0.30"
+softbuffer = "0.4"
+bytemuck = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3", features = ["json"] }
+url = "2"
+regex = "1"
+sha2 = "0.10"
+base64 = "0.22"
+png = "0.17"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "ico", "bmp", "webp", "gif"] }
+nvml-wrapper = "0.11"
+wry = "0.58"
+
+[dependencies.windows-core]
+version = "0.62"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+  "Win32_Foundation",
+  "Win32_Devices_Properties",
+  "Win32_Devices_FunctionDiscovery",
+  "Win32_Graphics_Gdi",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_NetworkManagement_Ndis",
+  "Win32_NetworkManagement_NetManagement",
+  "Win32_Networking_WinSock",
+  "Win32_Security",
+  "Win32_Security_Authorization",
+  "Win32_Security_Cryptography",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_DataExchange",
+  "Win32_System_Diagnostics_Etw",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Memory",
+  "Win32_System_Ole",
+  "Win32_System_Performance",
+  "Win32_System_Power",
+  "Win32_System_Registry",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  "Win32_System_Time",
+  "Win32_System_Variant",
+  "Win32_System_ProcessStatus",
+  "Win32_System_WindowsProgramming",
+  "Win32_System_SystemServices",
+  "Win32_UI_Accessibility",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_PropertiesSystem",
+  "Win32_UI_Shell_Common",
+  "Win32_UI_WindowsAndMessaging",
+  "Wdk_System_SystemInformation",
+  "Wdk_System_SystemServices",
+  "Win32_UI_HiDpi",
+  "Win32_Devices_DeviceAndDriverInstallation",
+  "Win32_Devices_Display",
+]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "unwind"
+
+[build-dependencies]
+winresource = "0.1"
+
+# Der CPU-Zeichner ist ohne Optimierung unbrauchbar langsam.
+[profile.dev.package."*"]
+opt-level = 2

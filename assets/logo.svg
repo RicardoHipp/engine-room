@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="plate" x1="40" y1="16" x2="216" y2="240" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#33414d"/>
+      <stop offset="1" stop-color="#10161c"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="50" y1="30" x2="206" y2="226" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe0a0"/>
+      <stop offset=".45" stop-color="#d89a45"/>
+      <stop offset="1" stop-color="#8a5220"/>
+    </linearGradient>
+    <radialGradient id="dial" cx="128" cy="108" r="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1f3038"/>
+      <stop offset="1" stop-color="#0a1014"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#plate)"/>
+  <circle cx="128" cy="128" r="108" fill="url(#brass)"/>
+  <g fill="#6b3f18"><circle cx="128.0" cy="30.0" r="4"/><circle cx="197.3" cy="58.7" r="4"/><circle cx="226.0" cy="128.0" r="4"/><circle cx="197.3" cy="197.3" r="4"/><circle cx="128.0" cy="226.0" r="4"/><circle cx="58.7" cy="197.3" r="4"/><circle cx="30.0" cy="128.0" r="4"/><circle cx="58.7" cy="58.7" r="4"/></g>
+  <circle cx="128" cy="128" r="88" fill="url(#dial)"/>
+  <path d="M63.9 165.0A74 74 0 1 1 198.4 105.1" fill="none" stroke="#5fe0b0" stroke-width="11" stroke-linecap="round"/>
+  <path d="M201.8 122.8A74 74 0 0 1 192.1 165.0" fill="none" stroke="#ff6b4a" stroke-width="11" stroke-linecap="round"/>
+  <path d="M180.0 87.4L133.5 135.1L115.4 137.9L122.5 120.9Z" fill="#fff3da"/>
+  <circle cx="128" cy="128" r="17" fill="url(#brass)"/>
+</svg>
