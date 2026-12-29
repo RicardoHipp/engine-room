@@ -4,6 +4,43 @@
 
 ![Engine Room im dunklen Farbprofil Graphit](docs/dark.png)
 
+> [!IMPORTANT]
+> **Engine Room baut auf [Sidekick Monitor](https://github.com/PilzNagel/Sidekick-Monitor) von PilzNagel auf.**
+> Die Idee, die Aufteilung, die meisten Funktionen und viele Texte stammen von dort. Engine Room ist eine eigenständige Neufassung in Rust, kein offizieller Nachfolger. Wenn dir das Programm gefällt, schau dir bitte auch das Original an und unterstütze es.
+
+## Was ist anders als bei Sidekick Monitor?
+
+Verglichen mit Sidekick Monitor 1.0.11.
+
+**Technik**
+- Komplett neu in Rust geschrieben, ohne Electron und ohne PowerShell im Hintergrund
+- Eine einzige exe, ohne Installation
+- Weniger Speicherbedarf: etwa 100 MB statt 270 MB, auf einem PC gemessen
+- Messwerte alle 2 Sekunden statt alle 15, einstellbar ab 1 Sekunde
+
+**Neue Kacheln und Anzeigen**
+- Die drei Apps mit dem meisten Netzwerkverkehr
+- Claude-Limits für 5 Stunden und Woche
+- CPU-Kerne füllen die Kachel, auch bei sehr vielen Kernen
+
+**Bedienung**
+- Karten direkt mit der Maus oder dem Finger verschieben
+- Karten per Rechtsklick hinzufügen und entfernen
+- Bildschirm frei wählbar: Engine Room öffnet sich immer dort im Vollbild und versteckt sich, solange er fehlt. Das Original startet als Fenster auf dem Nebenbildschirm.
+- Das Vollbild bleibt stehen, wenn du mit Win+D den Desktop anzeigst
+- Layoutprofile merken sich auch die Größe der Karten
+
+**Behoben**
+- Die Netzwerkrate stimmt auch bei Adaptern mit Komma im Namen, etwa „Ethernet 2,5GBit“
+- Das laufende Spiel bleibt erkannt, auch wenn du zwischendurch das Dashboard antippst
+
+**Privatsphäre**
+- Kopierte Passwörter, die ein Passwortmanager als vertraulich markiert, erscheinen nicht in der Zwischenablage-Kachel
+
+**Was fehlt**
+- Kein Installer mit Startmenü-Eintrag
+- Keine Vorlesetexte für Bildschirmleser
+
 Engine Room macht aus einem übrigen Monitor oder einem alten Tablet als Bildschirm eine Schaltzentrale für deinen PC. Du siehst, was der Rechner gerade macht, und hast die wichtigsten Bedienelemente mit einem Klick zur Hand.
 
 ## Was es zeigt
@@ -27,7 +64,18 @@ Engine Room macht aus einem übrigen Monitor oder einem alten Tablet als Bildsch
 
 ## Installieren
 
-Einen fertigen Download gibt es noch nicht, du musst das Programm also selbst bauen. Dafür brauchst du Windows 10 oder 11 und [Rust](https://rustup.rs) ab Version 1.92 mit den MSVC-Werkzeugen.
+1. Lade `engine-room.exe` von der [neuesten Version](https://github.com/RicardoHipp/engine-room/releases/latest) herunter.
+2. Leg sie in einen Ordner deiner Wahl und starte sie. Installieren musst du nichts.
+
+Die Datei ist nicht signiert, deshalb warnt Windows beim ersten Start vielleicht mit SmartScreen. Gebaut wird sie von [GitHub Actions](.github/workflows/build.yml) direkt aus diesem Quellcode.
+
+Du brauchst Windows 10 oder 11 mit 64 Bit. Der eingebaute Browser nutzt WebView2, das bei Windows 11 schon dabei ist.
+
+Getestet ist Engine Room bisher nur unter Windows 11 mit einer Grafikkarte von NVIDIA.
+
+### Selbst bauen
+
+Dafür brauchst du [Rust](https://rustup.rs) ab Version 1.92 mit den MSVC-Werkzeugen.
 
 ```powershell
 git clone https://github.com/RicardoHipp/engine-room.git
@@ -35,9 +83,7 @@ cd engine-room
 cargo build --release
 ```
 
-Das fertige Programm ist `target\release\engine-room.exe`. Es ist eine einzige Datei und braucht keine Installation. Der eingebaute Browser nutzt WebView2, das bei Windows 11 schon dabei ist.
-
-Getestet ist Engine Room bisher nur unter Windows 11 mit einer Grafikkarte von NVIDIA.
+Das fertige Programm ist `target\release\engine-room.exe`.
 
 ## Was zusätzlich möglich ist
 
