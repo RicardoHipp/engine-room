@@ -422,6 +422,11 @@ fn cards(ui: &mut Ui, scene: &mut Scene) {
         }
     });
     section(ui, theme, |ui| {
+        let checked = scene.app.preferences.has_smooth_bars();
+        let hint = "CPU, Arbeitsspeicher und Grafik gleiten zum neuen Messwert. Im Spielmodus ruht die Bewegung.";
+        option(ui, scene, checked, "Balken sanft bewegen", hint, Dashboard::set_smooth_bars);
+    });
+    section(ui, theme, |ui| {
         let checked = !scene.app.preferences.footer_hidden;
         let hint = "Die Zeile ganz unten mit dem Hinweis auf das Original und dessen Links.";
         option(ui, scene, checked, "Fußzeile anzeigen", hint, Dashboard::set_footer_visible);

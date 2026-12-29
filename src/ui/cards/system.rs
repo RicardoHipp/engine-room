@@ -8,6 +8,7 @@ use crate::model::metrics::{Gpu, LinkKind};
 use crate::model::texts::Language;
 use crate::platform::program_names::{CLOSED_PROGRAM, WINDOWS_SERVICES};
 use crate::ui::Scene;
+use crate::ui::glide::glide;
 use crate::ui::theme::{Theme, mix};
 use crate::ui::widgets::{
     card_heading, empty_state, inside, link_button, meter, muted, one_line, paint_meter, separator, split_row, status,
@@ -29,19 +30,30 @@ fn history_heading(ui: &mut Ui, scene: &mut Scene, title: &str, load: Option<f32
     }
 }
 
+/// Balken unter der Überschrift. Alle Messwerte kommen gleichzeitig, deshalb
+/// teilen sich gleitende Balken dieselben Zwischenbilder.
+fn load_meter(ui: &mut Ui, scene: &Scene, name: &str, percent: f32) {
+    let glides = scene.app.data.measured && scene.app.glides_bars();
+    let shown = if glides { glide(ui, name, &[percent])[0] } else { percent };
+    meter(ui, scene.theme, shown / 100.0);
+}
+
 /// In der breiten Kachel stehen neben den Kernen die Programme mit der höchsten Last.
 pub fn cpu(ui: &mut Ui, scene: &mut Scene, is_wide: bool) {
     let measured = scene.app.data.measured;
-    let cpu = scene.app.data.snapshot.cpu.clone();
+    let mut cpu = scene.app.data.snapshot.cpu.clone();
     let mut title = scene.text.t("CPU").to_string();
     if let Some(degrees) = cpu.temperature.filter(|_| scene.app.preferences.is_element_visible("cpu-temperature")) {
         title += &format!(" · {degrees:.0} °C");
     }
     history_heading(ui, scene, &title, measured.then_some(cpu.load), HistoryKind::Cpu);
     let theme = scene.theme;
+    if measured && scene.app.glides_bars() {
+        cpu.per_core = glide(ui, "cpu-kerne", &cpu.per_core);
+    }
     let shows = |element| scene.app.preferences.is_element_visible(element);
     if shows("cpu-meter") {
-        meter(ui, theme, cpu.load / 100.0);
+        load_meter(ui, scene, "cpu-last", cpu.load);
     }
     if shows("cpu-name") {
         ui.add_space(3.0);
@@ -156,7 +168,7 @@ pub fn memory(ui: &mut Ui, scene: &mut Scene) {
     let theme = scene.theme;
     let shows = |element| scene.app.preferences.is_element_visible(element);
     if shows("memory-meter") {
-        meter(ui, theme, memory.used_percent() / 100.0);
+        load_meter(ui, scene, "speicher-last", memory.used_percent());
     }
     if shows("memory-detail") {
         ui.add_space(3.0);
@@ -271,7 +283,7 @@ fn gpu_details(ui: &mut Ui, scene: &Scene, gpu: &Gpu) {
     let (theme, language) = (scene.theme, scene.text);
     let shows = |element| scene.app.preferences.is_element_visible(element);
     if shows("gpu-meter") {
-        meter(ui, theme, gpu.load.unwrap_or(0.0) / 100.0);
+        load_meter(ui, scene, "grafik-last", gpu.load.unwrap_or(0.0));
     }
     if shows("gpu-name") {
         ui.add_space(3.0);

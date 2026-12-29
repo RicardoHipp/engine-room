@@ -215,6 +215,7 @@ enum MenuChoice {
     ToggleSize(Card),
     Add(Card),
     AppTraffic,
+    SmoothBars,
 }
 
 /// Rechtsklick oder langer Fingerdruck auf eine Kachel öffnet ihr Menü.
@@ -242,6 +243,12 @@ fn card_menu(ui: &Ui, scene: &mut Scene, placement: &Placement, area: Rect) {
         }
         if card == Card::Network && menu_entry(ui, theme, text.t("Apps mit dem meisten Verkehr")) {
             choice = Some(MenuChoice::AppTraffic);
+        }
+        if matches!(card, Card::Cpu | Card::Memory | Card::Gpu) {
+            let mark = if scene.app.preferences.has_smooth_bars() { " ✓" } else { "" };
+            if menu_entry(ui, theme, &format!("{}{mark}", text.t("Balken sanft bewegen"))) {
+                choice = Some(MenuChoice::SmoothBars);
+            }
         }
         choice
     });
@@ -278,6 +285,10 @@ fn add_entries(ui: &mut Ui, scene: &Scene, addable: &[Card]) -> Option<MenuChoic
 fn apply_choice(scene: &mut Scene, choice: Option<MenuChoice>, slot: Option<usize>) {
     match choice {
         Some(MenuChoice::Remove(card)) => scene.app.hide_card(card),
+        Some(MenuChoice::SmoothBars) => {
+            let smooth = !scene.app.preferences.has_smooth_bars();
+            scene.app.set_smooth_bars(smooth);
+        }
         Some(MenuChoice::AppTraffic) => scene.app.open_app_traffic(),
         Some(MenuChoice::Arrange) => scene.app.start_arranging(),
         Some(MenuChoice::ToggleSize(card)) => scene.app.toggle_card_size(card),

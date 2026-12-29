@@ -838,6 +838,57 @@ fn wide_cpu_card_lists_apps() {
 }
 
 #[test]
+fn right_click_lets_the_bars_glide() {
+    let mut stage = Stage::new("balken", TABLET);
+    let toggle = |stage: &mut Stage, name: &str| {
+        let at = stage.screen.targets[&Target::CpuCard].left_top() + vec2(60.0, 60.0);
+        right_click(stage, at);
+        stage.save(name);
+        stage.click(at + vec2(40.0, 150.0));
+        stage.frame(Vec::new());
+    };
+    let bars = |stage: &mut Stage| {
+        stage.frame(Vec::new());
+        let card = stage.screen.targets[&Target::CpuCard];
+        let rows = card.top() as usize..card.bottom() as usize;
+        let columns = card.left() as usize..card.right() as usize;
+        rows.flat_map(|y| stage.pixels[y * stage.size.0..][columns.clone()].to_vec()).collect::<Vec<_>>()
+    };
+    let new_reading = |stage: &mut Stage, load: f32| {
+        // Erst zur Ruhe kommen lassen, dann das erste Bild mit einem späteren vergleichen.
+        (0..8).for_each(|_| drop(bars(stage)));
+        stage.app.data.snapshot.cpu.per_core.fill(load);
+        let early = bars(stage);
+        (0..6).for_each(|_| drop(bars(stage)));
+        early != bars(stage)
+    };
+    stage.save("balken-vorher");
+    assert!(new_reading(&mut stage, 90.0), "ohne Angabe gleiten die Balken");
+    // Grafik und Arbeitsspeicher bewegen sich in denselben Bildern mit.
+    let glides_alone = |stage: &mut Stage, change: fn(&mut Dashboard)| {
+        (0..8).for_each(|_| stage.frame(Vec::new()));
+        change(&mut stage.app);
+        let below_header = stage.size.0 * 160;
+        stage.frame(Vec::new());
+        let early = stage.pixels[below_header..].to_vec();
+        (0..8).for_each(|_| stage.frame(Vec::new()));
+        early != stage.pixels[below_header..]
+    };
+    assert!(!glides_alone(&mut stage, |_| {}), "ohne neue Messung bewegt sich nichts");
+    assert!(glides_alone(&mut stage, |app| app.data.snapshot.gpus[0].load = Some(5.0)));
+    assert!(glides_alone(&mut stage, |app| app.data.snapshot.memory.available /= 4));
+    stage.app.preferences.game_mode_override = Some(true);
+    stage.frame(Vec::new());
+    assert!(!new_reading(&mut stage, 20.0), "im Spielmodus nicht");
+    stage.app.preferences.game_mode_override = None;
+    toggle(&mut stage, "balken-menue-an");
+    assert!(!stage.app.preferences.has_smooth_bars());
+    assert!(!new_reading(&mut stage, 10.0), "abgeschaltet springen sie");
+    toggle(&mut stage, "balken-menue");
+    assert!(stage.app.preferences.has_smooth_bars());
+}
+
+#[test]
 fn network_card_explains_its_app_list() {
     let mut stage = Stage::new("verkehr", TABLET);
     stage.save("verkehr-vorher");

@@ -30,6 +30,7 @@ Stand-Spalte: `getestet` oder `gebaut` (noch nicht unter echten Bedingungen gepr
 ## Kacheln (jeweils mit abschaltbaren Einzelteilen)
 | CPU: Last, Temperatur, Name/Kerne, Kernbalken, Verlauf | getestet | Kernbalken füllen die Kachel (Bilder mit 2 bis 256 Kernen; mehr als 64 nur mit Beispielwerten); Last echt; Temperatur liefert Windows auf diesem PC nicht (wie beim Original) |
 | CPU: in der breiten Kachel die Apps mit der höchsten Last (bis zu fünf) | getestet | Ergänzung; echte Werte, ohne besondere Rechte; Anteil an der ganzen CPU wie im Task-Manager |
+| CPU, Arbeitsspeicher, Grafik: Balken gleiten zum neuen Messwert (anfangs an; Rechtsklick oder Einstellungen) | getestet | Ergänzung; ruht im Spielmodus |
 | Arbeitsspeicher: %, belegt/gesamt, frei, Verlauf | getestet | gegen Windows verglichen |
 | Netzwerk: LAN/WLAN, ↓/↑, Schnittstelle, Ping | getestet | echte Werte; WLAN nicht vorhanden |
 | Netzwerk: Rechtsklick erklärt die App-Liste und holt die Erlaubnis dafür | getestet | Ergänzung; Aufnahme mit Adminrechten noch nicht im Ganzen getestet |

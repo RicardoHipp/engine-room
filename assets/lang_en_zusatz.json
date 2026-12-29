@@ -205,6 +205,8 @@
  "Apps mit dem meisten Verkehr": "Apps with the most traffic",
  "Apps mit der höchsten Last (breite Karte)": "Apps with the highest load (wide card)",
  "Apps werden gemessen …": "Measuring apps …",
+ "Balken sanft bewegen": "Move bars smoothly",
+ "CPU, Arbeitsspeicher und Grafik gleiten zum neuen Messwert. Im Spielmodus ruht die Bewegung.": "CPU, memory and graphics glide to the new reading. In game mode the bars do not glide.",
  "Breiter machen": "Make wider",
  "Schmaler machen": "Make narrower",
  "Zurzeit kaum Last": "Hardly any load right now",

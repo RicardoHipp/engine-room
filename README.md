@@ -26,6 +26,7 @@ Compared with Sidekick Monitor 1.0.11.
 - The apps with the highest CPU load, once you make the CPU card wide
 - Batteries of connected Bluetooth devices, such as a mouse or headphones
 - CPU cores fill the card, even with a very large number of cores
+- The bars for CPU, memory and graphics glide smoothly to the new value; right-click to turn this off
 - A different view on the first start: CPU and clipboard are wide, the system card is hidden
 
 **Controls**

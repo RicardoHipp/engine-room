@@ -26,6 +26,7 @@ Verglichen mit Sidekick Monitor 1.0.11.
 - Die Apps mit der höchsten CPU-Last, sobald du die CPU-Karte breit machst
 - Akkus verbundener Bluetooth-Geräte, etwa Maus oder Kopfhörer
 - CPU-Kerne füllen die Kachel, auch bei sehr vielen Kernen
+- Die Balken für CPU, Arbeitsspeicher und Grafik gleiten sanft zum neuen Wert, abschaltbar per Rechtsklick
 - Andere Ansicht beim ersten Start: CPU und Zwischenablage breit, die System-Karte ausgeblendet
 
 **Bedienung**

@@ -127,6 +127,10 @@ pub struct Preferences {
     pub spotify_client_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub spotify_playlist_id: Option<String>,
+    /// Die Balken für CPU, Arbeitsspeicher und Grafik gleiten zum neuen Messwert,
+    /// statt zu springen. Ohne Angabe an, damit man es überhaupt bemerkt.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub smooth_bars: Option<bool>,
     /// Die Zeile mit der Vorlage und den Unterstützer-Links ist ausgeblendet.
     pub footer_hidden: bool,
     /// Die Claude-Karte wurde schon einmal eingeblendet oder mangels Claude Code versteckt.
@@ -178,6 +182,10 @@ impl Preferences {
 
     pub fn is_card_hidden(&self, card: &str) -> bool {
         self.hidden_cards.iter().any(|hidden| hidden == card)
+    }
+
+    pub fn has_smooth_bars(&self) -> bool {
+        self.smooth_bars.unwrap_or(true)
     }
 
     /// Einzelteile einer Kachel sind sichtbar, solange sie nicht abgewählt wurden.

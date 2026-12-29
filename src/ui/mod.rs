@@ -4,6 +4,7 @@
 pub mod browser;
 pub mod cards;
 pub mod dialogs;
+mod glide;
 pub mod header;
 #[cfg(test)]
 mod screenshots;

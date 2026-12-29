@@ -473,6 +473,16 @@ impl Dashboard {
             .unwrap_or_else(|| self.data.game.is_some() && self.preferences.game_mode_enabled != Some(false))
     }
 
+    /// Im Spielmodus gehört die Rechenzeit dem Spiel.
+    pub fn glides_bars(&self) -> bool {
+        self.preferences.has_smooth_bars() && !self.is_game_mode()
+    }
+
+    pub fn set_smooth_bars(&mut self, smooth: bool) {
+        self.preferences.smooth_bars = Some(smooth);
+        self.settings_changed();
+    }
+
     pub fn toggle_game_mode(&mut self) {
         self.preferences.game_mode_override = Some(!self.is_game_mode());
         self.settings_changed();
